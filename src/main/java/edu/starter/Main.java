@@ -6,7 +6,7 @@ public final class Main {
     private static final Scanner SCANNER = new Scanner(System.in);
 
     public Main() {
-        player p = new player(100, 5,10);
+        player p = choose_player();
         enemy e1 = new enemy(30,10);
         battle b = new battle(p,e1);
         System.out.println("Encounter 1");
@@ -32,20 +32,55 @@ public final class Main {
         new Main();
         
         }
+    public static player choose_player(){
+        player p;
+        System.out.println("Choose your player:");
+        System.out.println("1. standard");
+        System.out.println("2. Gurdian");
+        System.out.println("3. Striker");
+        Scanner pl = new Scanner(System.in);
+        int choice = pl.nextInt();
+        switch (choice){
+            case 1:
+                p = new Standard();
+                System.out.println("Standard");
+                break;
+            case 2:
+                p = new Guardian();
+                System.out.println("Guardian");
+                break;
+            case 3:
+                p = new Striker();
+                System.out.println("Striker");
+                break;
+            default:
+                System.out.println("incorrect input try again");
+                p = choose_player();
+                break;
+            
+
+            
+
+
     }
+    return p;
+    }
+}
 
-
-class player {
-    private int damage = 10;
-    private int hp = 100;
-    private int rec = 5;
+abstract class player {
+    private int max_hp;
+    private int damage;
+    private int hp;
+    private int rec;
     private boolean defence = false;
     private boolean alive = true;
-    public player(int hp, int rec, int damage){
+    public player(int hp, int damage) {
         this.hp = hp;
-        this.rec = rec;
         this.damage = damage;
+        this.max_hp = hp;
     }
+
+    
 
     // --- Getters & Setters ---
 /** 
@@ -53,7 +88,10 @@ class player {
 @post hp > 0
 @in hp > 0 
  */
-    public void heal(int i) {hp = Math.min(100, hp + i);}
+    public void powerup() {damage = damage + 2;}
+    
+    public int getmax_hp() { return max_hp; }
+    public void heal(int i) {hp = Math.min(max_hp, hp + i);}
     public int getdamage() {return damage; }
 /** @pre damage > 0*/    
     public void setdamage(int damage) {this.damage = damage;}
@@ -166,6 +204,40 @@ class player {
                 break;
 
         }
+    }
+}
+class Standard extends player{
+    public Standard() {
+        super(100, 10);
+         
+    }
+}
+
+
+
+
+class Guardian extends player{
+    public Guardian() {
+        super(130, 8);
+
+    }
+    /*@pre dam => 0
+    * @post hp <= prev(hp)
+     */
+    @Override
+     public void takedamage(int dam){
+        if (isDefence()){
+        dam = Math.max(dam-7,0);
+        }
+        setDefence(false);
+        super.takedamage(dam);
+        
+    }
+
+}
+class Striker extends player{
+    public Striker() {
+        super(80, 12);
     }
 }
 
@@ -306,7 +378,7 @@ class battle {
             
         case power:
             System.out.println("You chose power!");
-            p.setdamage(12);
+            p.powerup();
             break;
         default:
             System.out.println("invalid choise try again");
